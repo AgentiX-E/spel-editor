@@ -206,8 +206,8 @@ offered inside a string literal, where the text is data rather than expression s
 // array collection whose elementType is `Item`.
 ```
 
-Member completion depends on `@agentix-e/spel-ts` 2.1.0 or later; the dependency range is
-updated when that release is published.
+Member completion depends on `@agentix-e/spel-ts` 2.1.0 or later, which the package declares
+as a dependency.
 
 ## 6. Known limits
 

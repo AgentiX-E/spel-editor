@@ -34,7 +34,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@agentix-e/spel-ts": "^2.0.2",
+    "@agentix-e/spel-ts": "^2.1.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/language": "^6.13.1",

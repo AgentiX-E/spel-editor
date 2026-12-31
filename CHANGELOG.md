@@ -54,10 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Requires `@agentix-e/spel-ts` 2.1.0 or later** for member completion; the dependency range
-  is bumped when 2.1.0 is published. The adapter uses `getCompletionResult`, which does not
-  exist in 2.0.x. CI builds the pinned 2.1.0 commit from source temporarily so the suite tests
-  the real change before the npm release.
+- **`@agentix-e/spel-ts` moves to `^2.1.0`.** Member completion needs `getCompletionResult`,
+  which does not exist in 2.0.x, so the declared range and the lockfile move to the 2.1.0
+  release. The temporary CI step that built the pinned 2.1.0 commit from source is removed now
+  that the version is on the registry.
 - `docs/integration.md` documents member completion, filtering, placeholder navigation and the
   2.1.0 dependency.
 - Runtime and development dependencies were refreshed (`@codemirror/*`, `@agentix-e/nl2spel`
