@@ -117,9 +117,10 @@ describe('nl2spel integration (real DeepSeek)', () => {
   it('offline-only mode generates SpEL without LLM', async () => {
     const { NL2SpelEngine: Engine } = await import('@agentix-e/nl2spel');
     const engine = new Engine();
-    const result = await engine.generate('amount greater than 500', { offlineOnly: true });
-    expect(result.expression).toBeTruthy();
-    expect(['pattern', 'template']).toContain(result.strategy);
-    expect(result.expression).toContain('500');
+    // nl2spel 1.6 resolves numeric comparisons from the operator form; an
+    // unsupported paraphrase is refused rather than answered with an equality.
+    const result = await engine.generate('amount > 500', { offlineOnly: true });
+    expect(result.expression).toBe('#amount > 500');
+    expect(result.strategy).toBe('pattern');
   }, 5000);
 });

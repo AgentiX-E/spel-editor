@@ -182,6 +182,22 @@ editor.contextSchema = schema;
 The same object configures completion, hover and validation, so it is worth passing even
 when you are not calling a provider.
 
+### Member completion after a dot
+
+With a schema, typing `.` after a receiver offers that receiver's fields and methods (from
+variables, root objects, beans, `T(...)` types, functions, and chains of fields and calls).
+Type a member prefix to filter the list; `Tab` moves through method parameter placeholders;
+a plain suggestion leaves the cursor at the end of the inserted text. The receiver and the
+dot stay outside the replaced range, and a space ends the token and closes the list.
+
+```js
+// `#order.findItem(id).` completes Item's fields and methods when
+// types.Item declares them and types.Order.findItem returns Item.
+```
+
+Member completion depends on `@agentix-e/spel-ts` 2.1.0 or later; the dependency range is
+updated when that release is published.
+
 ## 6. Known limits
 
 - Diagnostics run on a 300 ms debounce; `change` carries the synchronous syntax verdict, so

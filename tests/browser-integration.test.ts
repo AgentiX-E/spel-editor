@@ -251,3 +251,90 @@ test.describe('NL integration', () => {
     expect((result as { valid: boolean }).valid).toBe(true);
   });
 });
+
+test.describe('member completion in the live editor', () => {
+  const memberSchema = {
+    root: null,
+    variables: { StringUtils: { type: 'org.springframework.util.StringUtils' } },
+    beans: {},
+    types: {
+      StringUtils: {
+        className: 'org.springframework.util.StringUtils',
+        methods: {
+          isEmpty: { returnType: 'boolean', params: [] },
+          compare: {
+            returnType: 'number',
+            params: [
+              { name: 'other', type: 'string' },
+              { name: 'ignoreCase', type: 'boolean' },
+            ],
+          },
+        },
+      },
+    },
+    functions: {},
+  };
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate((schema) => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        contextSchema: unknown;
+      };
+      editor.contextSchema = schema;
+    }, memberSchema);
+  });
+
+  test('typing a dot opens the receiver members and a plain accept keeps the receiver', async ({
+    page,
+  }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type('#StringUtils.');
+
+    const tooltip = page.locator('.cm-tooltip-autocomplete');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('isEmpty()');
+
+    await page.keyboard.type('isEmpty');
+    await page.keyboard.press('Enter');
+
+    const value = await page.evaluate(() => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        getValue(): string;
+      };
+      return editor.getValue();
+    });
+    expect(value).toBe('#StringUtils.isEmpty()');
+  });
+
+  test('a placeholder accept selects the first field and Tab advances to the second', async ({
+    page,
+  }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type('#StringUtils.compare');
+    await expect(page.locator('.cm-tooltip-autocomplete')).toContainText('compare()');
+    await page.keyboard.press('Enter');
+
+    await page.keyboard.type('x');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('true');
+
+    const value = await page.evaluate(() => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        getValue(): string;
+      };
+      return editor.getValue();
+    });
+    expect(value).toBe('#StringUtils.compare(x, true)');
+  });
+
+  test('a space ends the token and closes the list', async ({ page }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type('#StringUtils.');
+    const tooltip = page.locator('.cm-tooltip-autocomplete');
+    await expect(tooltip).toBeVisible();
+
+    await page.keyboard.type(' ');
+    await expect(tooltip).toBeHidden();
+  });
+});

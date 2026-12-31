@@ -17,6 +17,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   CompletionContext,
+  insertCompletionText,
   type Completion,
   type CompletionResult,
 } from '@codemirror/autocomplete';
@@ -55,12 +56,16 @@ function applyTo(
     state: EditorState.create({ doc, selection: { anchor: from } }),
     parent: host,
   });
-  if (typeof item.apply !== 'function') {
-    throw new Error(
-      `completion ${item.label} has a string apply, which inserts its text literally`,
-    );
+  if (typeof item.apply === 'string') {
+    // CodeMirror applies a string completion by replacing the range and
+    // placing the cursor at the end of the inserted text.
+    view.dispatch(insertCompletionText(view.state, item.apply, from, doc.length));
+  } else {
+    if (typeof item.apply !== 'function') {
+      throw new Error(`completion ${item.label} has no apply`);
+    }
+    item.apply(view, item, from, doc.length);
   }
-  item.apply(view, item, from, doc.length);
   return { text: view.state.sliceDoc(), view };
 }
 
@@ -133,22 +138,52 @@ describe('completion insertion', () => {
     expect(view.state.selection.main.from).toBe(3);
   });
 
-  it('applies an option with no placeholder by inserting its text', () => {
+  it('applies an option with no placeholder as a plain string, cursor at the end', () => {
     const item = optionFor('null');
-    const { text } = applyTo(item);
+    expect(typeof item.apply).toBe('string');
+    const { text, view } = applyTo(item);
     expect(text).toBe('null');
+    expect(view.state.selection.main.from).toBe('null'.length);
+    expect(view.state.selection.main.empty).toBe(true);
   });
 
-  it('replaces the whole partial token rather than appending after it', () => {
-    // `#order.amo` is one token; the completion must span all of it, or CodeMirror
-    // inserts after `amo` and leaves the partial name behind.
+  it('replaces only the member prefix, leaving the receiver and dot in place', () => {
+    // `#order.amo` is `#order.` plus the member prefix `amo`. CodeMirror replaces
+    // from the start of `amo`, so accepting a member never rewrites the receiver.
     const result = completionsAt('#order.amo');
-    expect(result.from).toBe(0);
+    expect(result.from).toBe('#order.'.length);
   });
 
   it('treats a non-ASCII identifier as part of the token', () => {
     const result = completionsAt('年龄');
     expect(result.from).toBe(0);
+  });
+
+  it('places the cursor at the end of inserted plain member text', () => {
+    const schema = {
+      root: { name: 'root', type: 'Order', fields: {}, methods: {} },
+      variables: { order: { type: 'Order' } },
+      beans: {},
+      types: {
+        Order: {
+          className: 'com.example.Order',
+          methods: {
+            isEmpty: { returnType: 'boolean', params: [] },
+          },
+        },
+      },
+      functions: {},
+    };
+    const state = EditorState.create({ doc: '#order.is' });
+    const result = spelCompletion(() => schema)(
+      new CompletionContext(state, state.doc.length, true),
+    ) as CompletionResult;
+    expect(result.from).toBe('#order.'.length);
+    const item = result.options.find((option) => option.label === 'isEmpty()');
+    if (!item) throw new Error('no member completion for isEmpty()');
+    const { text, view } = applyTo(item, '#order.is', '#order.'.length);
+    expect(text).toBe('#order.isEmpty()');
+    expect(view.state.selection.main.from).toBe(text.length);
   });
 });
 
@@ -163,12 +198,18 @@ describe('completion validity', () => {
   it('stays valid while the token continues', () => {
     const result = completionsAt('');
     expect(staysValid(result.validFor, 'amount')).toBe(true);
-    expect(staysValid(result.validFor, '#order.')).toBe(true);
+    expect(staysValid(result.validFor, '#order')).toBe(true);
+  });
+
+  it('ends the result at a dot so the member list is queried again', () => {
+    const result = completionsAt('');
+    expect(staysValid(result.validFor, '#order.')).toBe(false);
   });
 
   it('does not claim validity at a position no token continues', () => {
     const result = completionsAt('');
     expect(staysValid(result.validFor, 'a b')).toBe(false);
     expect(staysValid(result.validFor, '1 + 2')).toBe(false);
+    expect(staysValid(result.validFor, 'a ')).toBe(false);
   });
 });

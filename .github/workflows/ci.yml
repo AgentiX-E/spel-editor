@@ -23,6 +23,23 @@ jobs:
           node-version: 22
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      # Temporary bridge until @agentix-e/spel-ts 2.1.0 is published to npm:
+      # build the pinned 2.1.0 commit from source and swap it into node_modules
+      # before typechecking and testing. Remove this block and bump the
+      # dependency range once 2.1.0 is on the registry.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: AgentiX-E/spel-ts
+          ref: 92814ce4117ac4cdf74811ea134ea6aafae1531f
+          path: .spel-ts-source
+      - name: Build @agentix-e/spel-ts 2.1.0 from source
+        run: |
+          pnpm --dir .spel-ts-source install --frozen-lockfile
+          pnpm --dir .spel-ts-source build
+          rm -rf node_modules/@agentix-e/spel-ts
+          mkdir -p node_modules/@agentix-e/spel-ts
+          cp -r .spel-ts-source/dist node_modules/@agentix-e/spel-ts/dist
+          cp .spel-ts-source/package.json node_modules/@agentix-e/spel-ts/package.json
       - name: Format check
         run: pnpm format:check
       - name: Typecheck
@@ -48,6 +65,23 @@ jobs:
           node-version: 22
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      # Temporary bridge until @agentix-e/spel-ts 2.1.0 is published to npm:
+      # build the pinned 2.1.0 commit from source and swap it into node_modules
+      # before typechecking and testing. Remove this block and bump the
+      # dependency range once 2.1.0 is on the registry.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: AgentiX-E/spel-ts
+          ref: 92814ce4117ac4cdf74811ea134ea6aafae1531f
+          path: .spel-ts-source
+      - name: Build @agentix-e/spel-ts 2.1.0 from source
+        run: |
+          pnpm --dir .spel-ts-source install --frozen-lockfile
+          pnpm --dir .spel-ts-source build
+          rm -rf node_modules/@agentix-e/spel-ts
+          mkdir -p node_modules/@agentix-e/spel-ts
+          cp -r .spel-ts-source/dist node_modules/@agentix-e/spel-ts/dist
+          cp .spel-ts-source/package.json node_modules/@agentix-e/spel-ts/package.json
       - run: pnpm build
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
@@ -82,6 +116,23 @@ jobs:
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
+      # Temporary bridge until @agentix-e/spel-ts 2.1.0 is published to npm:
+      # build the pinned 2.1.0 commit from source and swap it into node_modules
+      # before typechecking and testing. Remove this block and bump the
+      # dependency range once 2.1.0 is on the registry.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: AgentiX-E/spel-ts
+          ref: 92814ce4117ac4cdf74811ea134ea6aafae1531f
+          path: .spel-ts-source
+      - name: Build @agentix-e/spel-ts 2.1.0 from source
+        run: |
+          pnpm --dir .spel-ts-source install --frozen-lockfile
+          pnpm --dir .spel-ts-source build
+          rm -rf node_modules/@agentix-e/spel-ts
+          mkdir -p node_modules/@agentix-e/spel-ts
+          cp -r .spel-ts-source/dist node_modules/@agentix-e/spel-ts/dist
+          cp .spel-ts-source/package.json node_modules/@agentix-e/spel-ts/package.json
 
       - name: Build
         run: pnpm build

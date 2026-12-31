@@ -1,7 +1,7 @@
 # @agentix-e/spel-editor
 
 > Web-embeddable Spring Expression Language (SpEL) editor.
-> Based on CodeMirror 6 + spel-ts v2.0.0. Framework-agnostic Web Component.
+> Based on CodeMirror 6 + spel-ts 2.x. Framework-agnostic Web Component.
 
 [![CI](https://github.com/AgentiX-E/spel-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/AgentiX-E/spel-editor/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@agentix-e/spel-editor?color=blue)](https://www.npmjs.com/package/@agentix-e/spel-editor)
@@ -48,7 +48,7 @@ npm install @agentix-e/spel-editor
 ## Features
 
 - **Syntax highlighting** — Token-level colouring powered by the spel-ts Tokenizer, with every token class themable through a CSS custom property
-- **Auto-completion** — Keyword, operator, variable, and context-aware suggestions, inserted as CodeMirror snippets with tab-through fields
+- **Auto-completion** — Keyword, operator, variable, bean, type and function suggestions, member completion after a dot resolved through `contextSchema`, plain insertion with the cursor at the end, and snippet placeholders with tab-through fields
 - **Real-time diagnostics** — Syntax, semantic, and context validation
 - **Hover tooltips** — Node type information on hover
 - **Non-invasive theming** — 22 CSS custom properties for complete visual control
@@ -68,7 +68,7 @@ npm install @agentix-e/spel-editor
 | `readonly` | `readonly` | `boolean` | `false` | Read-only mode (prevents editing) |
 | `disabled` | `disabled` | `boolean` | `false` | Disabled mode (editor becomes inert) |
 | `minHeight` | `min-height` | `string` | `'80px'` | Minimum editor height (CSS value) |
-| `contextSchema` | — | `ContextSchema \| null` | `null` | Context schema for completions and diagnostics. Set via JavaScript only (not an HTML attribute) |
+| `contextSchema` | — | `ContextSchema \| null` | `null` | Context schema for completions and diagnostics. Set via JavaScript only (not an HTML attribute). Includes member completion after a dot (requires `@agentix-e/spel-ts` 2.1.0+) |
 
 ### Methods
 

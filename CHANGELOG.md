@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] — 2026-12-30
+
+### Added
+
+- **Member completion after a dot.** Typing `.` (or `?.`) after a receiver now replaces the flat
+  list with that receiver's fields and methods, resolved by `@agentix-e/spel-ts` through the
+  active `contextSchema` (variables, root fields and methods, beans, type references, functions
+  and call/field chains). Typing a member prefix filters that member list. The completion range
+  starts at the member prefix, so the receiver and the dot stay in the expression.
+- The completion source now delegates the range to `SpelCompletionEngine.getCompletionResult`,
+  so the editor and the engine cannot disagree about where a suggestion starts.
+
+### Fixed
+
+- **Accepting a suggestion rewrote the receiver.** The adapter's range scan treated `.` as a
+  name character, so accepting a member of `#StringUtils.is` replaced `#StringUtils.is` instead
+  of just `is`. The range now stops after the last dot.
+- **The cursor was placed at the wrong position after accepting a plain suggestion.** Every
+  suggestion was wrapped in `snippetCompletion`, and a snippet template with no fields leaves
+  the cursor before the inserted text. Suggestions without a placeholder are now applied as
+  plain strings, which puts the cursor at the end; suggestions with placeholders still use a
+  snippet so the first field is selected and Tab moves to the next one.
+- **A space did not close the completion list.** The result declared `validFor` as a broad
+  pattern and the source offered options at any position, so the list stayed open. The result
+  is valid only while an identifier character continues the token and the source returns null
+  when there is nothing completable at an implicit query. A dot ends the validity so CodeMirror
+  queries the source again for the member list.
+
+### Changed
+
+- **Requires `@agentix-e/spel-ts` 2.1.0 or later** for member completion; the dependency range
+  is bumped when 2.1.0 is published. The adapter uses `getCompletionResult`, which does not
+  exist in 2.0.x. CI builds the pinned 2.1.0 commit from source temporarily so the suite tests
+  the real change before the npm release.
+- `docs/integration.md` documents member completion, filtering, placeholder navigation and the
+  2.1.0 dependency.
+- Runtime and development dependencies were refreshed (`@codemirror/*`, `@agentix-e/nl2spel`
+  1.6, `vite` 8.4.6, `vitest` 4.1.12), closing every open lockfile advisory. The offline
+  integration test now uses `amount > 500`, a form nl2spel resolves as a pattern instead of the
+  earlier mis-translation of "greater than" to equality.
+
 ## [1.2.1] — 2026-09-14
 
 ### Fixed

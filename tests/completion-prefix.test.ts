@@ -25,16 +25,20 @@ function rangeAt(doc: string, pos: number = doc.length): number {
 }
 
 describe('the range a completion replaces', () => {
-  it('starts at the introducer of a reference', () => {
-    expect(rangeAt('#order.amo')).toBe(0);
+  it('starts at the member prefix, keeping the receiver and dot outside the range', () => {
+    expect(rangeAt('#order.amo')).toBe('#order.'.length);
   });
 
-  it('includes the property path, dots and all', () => {
-    expect(rangeAt('1 + #order.amo')).toBe('1 + '.length);
+  it('keeps a preceding expression untouched', () => {
+    expect(rangeAt('1 + #order.amo')).toBe('1 + #order.'.length);
   });
 
   it('accepts an identifier that is not ASCII', () => {
-    expect(rangeAt('#订单.金')).toBe(0);
+    expect(rangeAt('#订单.金')).toBe('#订单.'.length);
+  });
+
+  it('starts at the introducer of a flat reference', () => {
+    expect(rangeAt('#amount')).toBe(0);
   });
 
   it('starts at the cursor when no name precedes it', () => {
