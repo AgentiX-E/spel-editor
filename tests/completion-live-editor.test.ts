@@ -31,9 +31,25 @@ import { spelCompletion } from '../src/cm6/completion-source.js';
 
 const schema: ContextSchema = {
   root: null,
-  variables: { StringUtils: { type: 'org.springframework.util.StringUtils' } },
+  variables: {
+    StringUtils: { type: 'org.springframework.util.StringUtils' },
+    order: { type: 'Order' },
+  },
   beans: {},
   types: {
+    Order: {
+      className: 'com.example.Order',
+      fields: {
+        items: { type: 'array', elementType: 'Item' },
+      },
+    },
+    Item: {
+      className: 'com.example.Item',
+      fields: {
+        sku: { type: 'string' },
+        qty: { type: 'number' },
+      },
+    },
     StringUtils: {
       className: 'org.springframework.util.StringUtils',
       methods: {
@@ -175,6 +191,21 @@ describe('live editor completion after a dot', () => {
     pressKey(view, 'Tab');
     expect(hasNextSnippetField(view.state)).toBe(false);
     expect(view.state.selection.main.head).toBe(inserted.indexOf(', ') + 2);
+  });
+
+  it('resolves members after a collection index', async () => {
+    const view = createView();
+    type(view, '#order.items[0].');
+    await settle();
+
+    expect(view.state.sliceDoc()).toBe('#order.items[0].');
+    expect(labels(view)).toEqual(expect.arrayContaining(['sku', 'qty']));
+
+    type(view, 'sk');
+    await settle();
+    accept(view, 'sku');
+    expect(view.state.sliceDoc()).toBe('#order.items[0].sku');
+    expect(view.state.selection.main.head).toBe('#order.items[0].sku'.length);
   });
 
   it('closes the list when the user types a space', async () => {

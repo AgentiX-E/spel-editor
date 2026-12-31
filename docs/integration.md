@@ -186,6 +186,9 @@ when you are not calling a provider.
 
 With a schema, typing `.` after a receiver offers that receiver's fields and methods (from
 variables, root objects, beans, `T(...)` types, functions, and chains of fields and calls).
+Collection fields resolve through their `elementType`, and a plain index narrows to the
+element (`#order.items[0].` completes Item's members); selection and projection operators
+(`.?[]`, `.![]`, `.^[]`, `.*[]`) keep a collection result and offer no element members.
 Type a member prefix to filter the list; `Tab` moves through method parameter placeholders;
 a plain suggestion leaves the cursor at the end of the inserted text. The receiver and the
 dot stay outside the replaced range, and a space ends the token and closes the list.
@@ -193,6 +196,8 @@ dot stay outside the replaced range, and a space ends the token and closes the l
 ```js
 // `#order.findItem(id).` completes Item's fields and methods when
 // types.Item declares them and types.Order.findItem returns Item.
+// `#order.items[0].` does the same when types.Order.fields.items is an
+// array collection whose elementType is `Item`.
 ```
 
 Member completion depends on `@agentix-e/spel-ts` 2.1.0 or later; the dependency range is

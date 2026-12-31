@@ -48,7 +48,7 @@ npm install @agentix-e/spel-editor
 ## Features
 
 - **Syntax highlighting** — Token-level colouring powered by the spel-ts Tokenizer, with every token class themable through a CSS custom property
-- **Auto-completion** — Keyword, operator, variable, bean, type and function suggestions, member completion after a dot resolved through `contextSchema`, plain insertion with the cursor at the end, and snippet placeholders with tab-through fields
+- **Auto-completion** — Keyword, operator, variable, bean, type and function suggestions, member completion after a dot (including indexed collection access and `elementType` resolution) through `contextSchema`, plain insertion with the cursor at the end, and snippet placeholders with tab-through fields
 - **Real-time diagnostics** — Syntax, semantic, and context validation
 - **Hover tooltips** — Node type information on hover
 - **Non-invasive theming** — 22 CSS custom properties for complete visual control

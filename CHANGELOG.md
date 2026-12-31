@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.3.0] — 2026-12-30
+## [1.3.0] — 2026-12-31
 
 ### Added
 
@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   starts at the member prefix, so the receiver and the dot stay in the expression.
 - The completion source now delegates the range to `SpelCompletionEngine.getCompletionResult`,
   so the editor and the engine cannot disagree about where a suggestion starts.
+- Member completion resolves collection fields through `elementType` and plain indexes
+  (`#order.items[0].`), and the completion range stays on the member prefix for those receivers
+  too.
 
 ### Fixed
 
