@@ -240,6 +240,24 @@ describe('SpelEditor error paths', () => {
     expect(editor.getEditorView()).toBeNull();
   });
 
+  it('recreates the editor on re-attach when a value change was queued while detached', async () => {
+    const editor = document.createElement('spel-editor') as SpelEditor;
+    document.body.appendChild(editor);
+    await editor.updateComplete;
+    expect(editor.getEditorView()).not.toBeNull();
+
+    editor.remove();
+    expect(editor.getEditorView()).toBeNull();
+    editor.value = 'amount > 500';
+
+    document.body.appendChild(editor);
+    await editor.updateComplete;
+    // The queued update rebuilds the view and pushes the queued value in.
+    expect(editor.getEditorView()).not.toBeNull();
+    expect(editor.getValue()).toBe('amount > 500');
+    editor.remove();
+  });
+
   it('can be appended and removed multiple times', async () => {
     const editor = document.createElement('spel-editor') as SpelEditor;
     document.body.appendChild(editor);

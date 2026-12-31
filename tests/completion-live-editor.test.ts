@@ -208,6 +208,30 @@ describe('live editor completion after a dot', () => {
     expect(view.state.selection.main.head).toBe('#order.items[0].sku'.length);
   });
 
+  it('narrows to the element after a last selection and completes its members', async () => {
+    const view = createView();
+    type(view, '#order.items.$[qty > 1].');
+    await settle();
+
+    expect(view.state.sliceDoc()).toBe('#order.items.$[qty > 1].');
+    expect(labels(view)).toEqual(expect.arrayContaining(['sku', 'qty']));
+
+    type(view, 'sk');
+    await settle();
+    accept(view, 'sku');
+    expect(view.state.sliceDoc()).toBe('#order.items.$[qty > 1].sku');
+    expect(view.state.selection.main.head).toBe('#order.items.$[qty > 1].sku'.length);
+  });
+
+  it('keeps a select-all result a collection, so no element members are offered', async () => {
+    const view = createView();
+    type(view, '#order.items.?[qty > 1].');
+    await settle();
+
+    expect(completionStatus(view.state)).toBeNull();
+    expect(labels(view)).toEqual([]);
+  });
+
   it('closes the list when the user types a space', async () => {
     const view = createView();
     type(view, '#StringUtils.');

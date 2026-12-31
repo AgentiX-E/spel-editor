@@ -138,6 +138,22 @@ describe('completion insertion', () => {
     expect(view.state.selection.main.from).toBe(3);
   });
 
+  it('offers the SpEL last-selection snippet instead of the rejected .*[]', () => {
+    const labels = completionsAt('').options.map((option) => option.label);
+    expect(labels).toContain('.$[]');
+    expect(labels).toContain('.^[]');
+    expect(labels).not.toContain('.*[]');
+  });
+
+  it('inserts a last selection with its placeholder inside the brackets', () => {
+    const item = optionFor('.$[]');
+    const { text, view } = applyTo(item);
+    expect(text).toBe('.$[]');
+    // The single placeholder is selected inside the brackets, so typing fills the predicate.
+    expect(view.state.selection.main.from).toBe('.$['.length);
+    expect(view.state.selection.main.to).toBe('.$['.length);
+  });
+
   it('applies an option with no placeholder as a plain string, cursor at the end', () => {
     const item = optionFor('null');
     expect(typeof item.apply).toBe('string');

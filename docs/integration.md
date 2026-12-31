@@ -187,8 +187,10 @@ when you are not calling a provider.
 With a schema, typing `.` after a receiver offers that receiver's fields and methods (from
 variables, root objects, beans, `T(...)` types, functions, and chains of fields and calls).
 Collection fields resolve through their `elementType`, and a plain index narrows to the
-element (`#order.items[0].` completes Item's members); selection and projection operators
-(`.?[]`, `.![]`, `.^[]`, `.*[]`) keep a collection result and offer no element members.
+element (`#order.items[0].` completes Item's members). First and last selection (`.^[]`,
+`.$[]`) also return a single element, so they narrow to the element's members in the same
+way; select-all (`.?[]`) and projection (`.![]`) keep a collection result and offer no
+element members.
 Type a member prefix to filter the list; `Tab` moves through method parameter placeholders;
 a plain suggestion leaves the cursor at the end of the inserted text. The receiver and the
 dot stay outside the replaced range, and a space ends the token and closes the list.

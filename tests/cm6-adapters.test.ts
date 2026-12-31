@@ -659,9 +659,9 @@ describe('Grammar — branch coverage via direct token parser', () => {
     view.destroy();
   });
 
-  it('renders SELECT_LAST expression via SELECT_FIRST token', () => {
+  it('renders a SELECT_LAST expression', () => {
     const div = document.createElement('div');
-    // .$[] maps to SELECT_FIRST in the tokenizer
+    // .$[ is the last-selection modifier; the tokenizer maps it to SELECT_LAST
     const view = createView('#list.$[#this > 0]', [spelLanguage()], div);
     expect(div.querySelector('.cm-content')).not.toBeNull();
     view.destroy();

@@ -18,7 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the editor and the engine cannot disagree about where a suggestion starts.
 - Member completion resolves collection fields through `elementType` and plain indexes
   (`#order.items[0].`), and the completion range stays on the member prefix for those receivers
-  too.
+  too. First and last selection (`.^[]`, `.$[]`) return one matching element and therefore
+  complete that element's members as well; select-all (`.?[]`) and projection (`.![]`) keep a
+  collection result and do not. The collection-operator snippets now ship the SpEL spellings,
+  with `.$[]` replacing the modifier `.*[]` that the parser rejects.
+- The completion suite drives the live CodeMirror editor for indexed, last-selection and
+  select-all receivers, and the Playwright Chromium suite repeats the indexed and last-selection
+  flows end to end in a real browser.
 
 ### Fixed
 

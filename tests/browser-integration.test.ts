@@ -255,7 +255,10 @@ test.describe('NL integration', () => {
 test.describe('member completion in the live editor', () => {
   const memberSchema = {
     root: null,
-    variables: { StringUtils: { type: 'org.springframework.util.StringUtils' } },
+    variables: {
+      StringUtils: { type: 'org.springframework.util.StringUtils' },
+      order: { type: 'Order' },
+    },
     beans: {},
     types: {
       StringUtils: {
@@ -270,6 +273,16 @@ test.describe('member completion in the live editor', () => {
             ],
           },
         },
+      },
+      Order: {
+        className: 'com.example.Order',
+        fields: {
+          items: { type: 'array', elementType: 'Item' },
+        },
+      },
+      Item: {
+        className: 'com.example.Item',
+        fields: { sku: { type: 'string' }, qty: { type: 'number' } },
       },
     },
     functions: {},
@@ -326,6 +339,46 @@ test.describe('member completion in the live editor', () => {
       return editor.getValue();
     });
     expect(value).toBe('#StringUtils.compare(x, true)');
+  });
+
+  test('completes the element after a plain index and keeps the receiver', async ({ page }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type('#order.items[0].');
+
+    const tooltip = page.locator('.cm-tooltip-autocomplete');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('sku');
+
+    await page.keyboard.type('sk');
+    await page.keyboard.press('Enter');
+
+    const value = await page.evaluate(() => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        getValue(): string;
+      };
+      return editor.getValue();
+    });
+    expect(value).toBe('#order.items[0].sku');
+  });
+
+  test('completes the element after a last selection in the browser', async ({ page }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type('#order.items.$[qty > 1].');
+
+    const tooltip = page.locator('.cm-tooltip-autocomplete');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('sku');
+
+    await page.keyboard.type('sk');
+    await page.keyboard.press('Enter');
+
+    const value = await page.evaluate(() => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        getValue(): string;
+      };
+      return editor.getValue();
+    });
+    expect(value).toBe('#order.items.$[qty > 1].sku');
   });
 
   test('a space ends the token and closes the list', async ({ page }) => {
