@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1.6, `vite` 8.4.6, `vitest` 4.1.12), closing every open lockfile advisory. The offline
   integration test now uses `amount > 500`, a form nl2spel resolves as a pattern instead of the
   earlier mis-translation of "greater than" to equality.
+- Live DeepSeek tests report a provider 401 as an explicit skip naming the rejected credential
+  instead of a code failure; a stale repository-level `DEEPSEEK_API_KEY` was shadowing the
+  organization secret. Every other provider error still fails the test.
 
 ## [1.2.1] — 2026-09-14
 
