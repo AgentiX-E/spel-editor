@@ -23,6 +23,7 @@ import {
 } from '@codemirror/autocomplete';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import type { ContextSchema } from '@agentix-e/spel-ts';
 import { hasNextSnippetField } from '@codemirror/autocomplete';
 
 import { spelCompletion } from '../src/cm6/completion-source.js';
@@ -50,6 +51,7 @@ function applyTo(
   item: Completion,
   doc = '',
   from = doc.length,
+  to = doc.length,
 ): { text: string; view: EditorView } {
   const host = document.body.appendChild(document.createElement('div'));
   const view = new EditorView({
@@ -59,12 +61,12 @@ function applyTo(
   if (typeof item.apply === 'string') {
     // CodeMirror applies a string completion by replacing the range and
     // placing the cursor at the end of the inserted text.
-    view.dispatch(insertCompletionText(view.state, item.apply, from, doc.length));
+    view.dispatch(insertCompletionText(view.state, item.apply, from, to));
   } else {
     if (typeof item.apply !== 'function') {
       throw new Error(`completion ${item.label} has no apply`);
     }
-    item.apply(view, item, from, doc.length);
+    item.apply(view, item, from, to);
   }
   return { text: view.state.sliceDoc(), view };
 }
@@ -200,6 +202,90 @@ describe('completion insertion', () => {
     const { text, view } = applyTo(item, '#order.is', '#order.'.length);
     expect(text).toBe('#order.isEmpty()');
     expect(view.state.selection.main.from).toBe(text.length);
+  });
+});
+
+describe('completing inside an existing name', () => {
+  const orderSchema: ContextSchema = {
+    root: { name: 'root', type: 'Root', fields: {}, methods: {} },
+    variables: { order: { type: 'Order' } },
+    beans: {},
+    types: {
+      Order: {
+        className: 'com.example.Order',
+        fields: { items: { type: 'array', elementType: 'Item' } },
+      },
+      Item: { fields: { sku: { type: 'string' } } },
+    },
+    functions: {},
+  };
+
+  function resultIn(doc: string, pos: number, schema?: ContextSchema): CompletionResult {
+    const state = EditorState.create({ doc, selection: { anchor: pos } });
+    const source = spelCompletion(schema ? () => schema : undefined);
+    const result = source(new CompletionContext(state, pos, true));
+    if (!result || typeof (result as Promise<unknown>).then === 'function') {
+      throw new Error('spelCompletion must return a CompletionResult synchronously');
+    }
+    return result as CompletionResult;
+  }
+
+  it('replaces a member name through its end when the cursor sits inside it', () => {
+    const doc = '#order.items';
+    const result = resultIn(doc, '#order.it'.length, orderSchema);
+    expect(result.from).toBe('#order.'.length);
+    expect(result.to).toBe(doc.length);
+    expect(result.filter).toBe(false);
+    expect(result.validFor).toBeUndefined();
+    const item = result.options.find((option) => option.label === 'items');
+    if (!item) throw new Error('no completion for items');
+    const { text, view } = applyTo(item, doc, result.from, result.to);
+    expect(text).toBe('#order.items');
+    expect(view.state.selection.main.head).toBe(doc.length);
+  });
+
+  it('keeps the default end-of-token range and filtering when the cursor is at the end', () => {
+    const result = resultIn('#order.items.', '#order.items.'.length, orderSchema);
+    expect(result.to).toBeUndefined();
+    expect(result.filter).toBeUndefined();
+    expect(result.validFor).toBeInstanceOf(RegExp);
+  });
+
+  it('replaces an auto-closed type-reference parenthesis instead of duplicating it', () => {
+    const schema: ContextSchema = {
+      root: null,
+      variables: {},
+      beans: {},
+      types: { Order: { fields: {} } },
+      functions: {},
+    };
+    const doc = 'T(Ord)';
+    const result = resultIn(doc, doc.length - 1, schema);
+    expect(result.from).toBe(0);
+    expect(result.to).toBe(doc.length);
+    const item = result.options.find((option) => option.label === 'T(Order)');
+    if (!item) throw new Error('no completion for T(Order)');
+    const { text, view } = applyTo(item, doc, 0, result.to);
+    expect(text).toBe('T(Order)');
+    expect(view.state.selection.main.head).toBe('T(Order)'.length);
+  });
+
+  it('replaces the empty auto-closed parentheses with a type-reference snippet', () => {
+    const schema: ContextSchema = {
+      root: null,
+      variables: {},
+      beans: {},
+      types: { Order: { fields: {} } },
+      functions: {},
+    };
+    const result = resultIn('T()', 2, schema);
+    expect(result.to).toBe(3);
+    const item = result.options.find((option) => option.label === 'T()');
+    if (!item) throw new Error('no completion for the T() keyword');
+    const { text, view } = applyTo(item, 'T()', 0, result.to);
+    expect(text).toBe('T()');
+    expect(view.state.selection.main.head).toBe(2);
+    expect(view.state.selection.main.empty).toBe(true);
   });
 });
 

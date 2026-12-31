@@ -193,7 +193,11 @@ way; select-all (`.?[]`) and projection (`.![]`) keep a collection result and of
 element members.
 Type a member prefix to filter the list; `Tab` moves through method parameter placeholders;
 a plain suggestion leaves the cursor at the end of the inserted text. The receiver and the
-dot stay outside the replaced range, and a space ends the token and closes the list.
+dot stay outside the replaced range, and a space ends the token and closes the list. When the
+cursor sits inside an existing name, accepting a suggestion replaces through the end of that
+name (`#order.it|ems` accepting `items` leaves `#order.items`), and an auto-closed `)` after
+a `T(...)` prefix is replaced with the construct rather than duplicated. Completions are not
+offered inside a string literal, where the text is data rather than expression syntax.
 
 ```js
 // `#order.findItem(id).` completes Item's fields and methods when

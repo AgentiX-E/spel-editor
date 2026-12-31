@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: AgentiX-E/spel-ts
-          ref: 66401822626c1313dca0f9698236c60e418508bf
+          ref: 818ba990ee100b3deeb5a9165b5cac397a77baef
           path: .spel-ts-source
       - name: Build @agentix-e/spel-ts 2.1.0 from source
         run: |
@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: AgentiX-E/spel-ts
-          ref: 66401822626c1313dca0f9698236c60e418508bf
+          ref: 818ba990ee100b3deeb5a9165b5cac397a77baef
           path: .spel-ts-source
       - name: Build @agentix-e/spel-ts 2.1.0 from source
         run: |
@@ -123,7 +123,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: AgentiX-E/spel-ts
-          ref: 66401822626c1313dca0f9698236c60e418508bf
+          ref: 818ba990ee100b3deeb5a9165b5cac397a77baef
           path: .spel-ts-source
       - name: Build @agentix-e/spel-ts 2.1.0 from source
         run: |

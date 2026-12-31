@@ -18,6 +18,9 @@ import { toCm6Snippet } from './snippet.js';
  */
 const TOKEN_VALID_FOR = /^[\p{L}\p{N}_$#@]*$/u;
 
+/** A character that continues the identifier being completed. */
+const IDENTIFIER_PART = /[\p{L}\p{N}_$]/u;
+
 /**
  * Adapter: spel-ts CompletionEngine → CM6 CompletionSource.
  *
@@ -42,15 +45,39 @@ export function spelCompletion(getContextSchema?: () => ContextSchema | null): C
     const afterMemberDot = position > 0 && expression.charAt(position - 1) === '.';
     if (!context.explicit && result.prefix === '' && !afterMemberDot) return null;
 
+    const to = replacementEnd(expression, position, result.prefix);
     return {
       from: result.from,
+      // When the cursor sits inside a name (or before an auto-closed `)` of a type
+      // reference), the suggestion replaces through the end of that construct, not
+      // only the prefix before the cursor. CodeMirror would filter options against
+      // that wider text, so this branch uses the engine's already filtered, ordered
+      // list instead of `validFor`.
+      ...(to > position ? { to, filter: false } : { validFor: TOKEN_VALID_FOR }),
       options: result.items.map((item) => mapToCM6Completion(item)),
-      // Stated rather than omitted, so the list stays open only while the cursor is
-      // still inside a name. A dot fails the pattern and triggers a fresh query, which
-      // is how the list switches from variables to the receiver's members.
-      validFor: TOKEN_VALID_FOR,
     };
   };
+}
+
+/**
+ * The end of the text a completion replaces.
+ *
+ * The cursor may sit inside a name (`#order.it|ems`) instead of at its end, and
+ * the engine reports only the prefix before the cursor. Accepting a suggestion
+ * must replace the whole name rather than append to the remainder. For a type
+ * reference, an auto-closed `)` after the cursor belongs to the construct being
+ * completed and is replaced too, so accepting `T(Order)` in `T(Ord|)` does not
+ * leave a duplicate parenthesis.
+ */
+function replacementEnd(expression: string, position: number, prefix: string): number {
+  let end = position;
+  while (end < expression.length && IDENTIFIER_PART.test(expression.charAt(end))) {
+    end++;
+  }
+  if (prefix.startsWith('T(') && expression.charAt(end) === ')') {
+    end++;
+  }
+  return end;
 }
 
 /** Whether an insertion text carries a snippet placeholder such as `$1`. */

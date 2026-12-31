@@ -21,6 +21,7 @@ import {
   currentCompletions,
   hasNextSnippetField,
   setSelectedCompletion,
+  startCompletion,
 } from '@codemirror/autocomplete';
 import { diagnosticCount, forceLinting } from '@codemirror/lint';
 import type { ContextSchema } from '@agentix-e/spel-ts';
@@ -230,6 +231,41 @@ describe('live editor completion after a dot', () => {
 
     expect(completionStatus(view.state)).toBeNull();
     expect(labels(view)).toEqual([]);
+  });
+
+  it('does not offer completions inside a string literal', async () => {
+    const view = createView();
+    type(view, "'#order.");
+    await settle();
+
+    expect(view.state.sliceDoc()).toBe("'#order.");
+    expect(completionStatus(view.state)).toBeNull();
+    expect(labels(view)).toEqual([]);
+  });
+
+  it('replaces the rest of the name when accepting in the middle of it', async () => {
+    const view = createView('#order.items');
+    view.dispatch({ selection: { anchor: '#order.it'.length } });
+    expect(startCompletion(view)).toBe(true);
+    // An explicit start waits 50 ms before it queries the source.
+    await settle(80);
+
+    expect(labels(view)).toContain('items');
+    accept(view, 'items');
+    expect(view.state.sliceDoc()).toBe('#order.items');
+    expect(view.state.selection.main.head).toBe('#order.items'.length);
+  });
+
+  it('replaces an auto-closed parenthesis when completing a type reference', async () => {
+    const view = createView('T()');
+    view.dispatch({ selection: { anchor: 2 } });
+    expect(startCompletion(view)).toBe(true);
+    await settle(80);
+
+    expect(labels(view)).toContain('T(Order)');
+    accept(view, 'T(Order)');
+    expect(view.state.sliceDoc()).toBe('T(Order)');
+    expect(view.state.selection.main.head).toBe('T(Order)'.length);
   });
 
   it('closes the list when the user types a space', async () => {

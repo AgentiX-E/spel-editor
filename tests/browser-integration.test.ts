@@ -381,6 +381,67 @@ test.describe('member completion in the live editor', () => {
     expect(value).toBe('#order.items.$[qty > 1].sku');
   });
 
+  test('accepting inside a name replaces the trailing part of that name', async ({ page }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type('#order.items');
+    // Move left over `ems` so the cursor sits inside the member name.
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Control+Space');
+
+    const tooltip = page.locator('.cm-tooltip-autocomplete');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('items');
+    // Wait for the explicit query (50 ms) to become active before accepting.
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press('Enter');
+    const value = await page.evaluate(() => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        getValue(): string;
+      };
+      return editor.getValue();
+    });
+    expect(value).toBe('#order.items');
+  });
+
+  test('a type reference replaces its auto-closed parenthesis without duplicating it', async ({
+    page,
+  }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type('T(');
+    await page.keyboard.type('Ord');
+
+    const tooltip = page.locator('.cm-tooltip-autocomplete');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('T(Order)');
+
+    await page.keyboard.press('Enter');
+    const value = await page.evaluate(() => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        getValue(): string;
+      };
+      return editor.getValue();
+    });
+    expect(value).toBe('T(Order)');
+  });
+
+  test('does not open the list inside a string literal', async ({ page }) => {
+    await page.locator('spel-editor .cm-content').click();
+    await page.keyboard.type("'#order.");
+
+    const tooltip = page.locator('.cm-tooltip-autocomplete');
+    await expect(tooltip).toBeHidden();
+    const value = await page.evaluate(() => {
+      const editor = document.querySelector('spel-editor') as unknown as {
+        getValue(): string;
+      };
+      return editor.getValue();
+    });
+    expect(value).toContain("'#order.");
+  });
+
   test('a space ends the token and closes the list', async ({ page }) => {
     await page.locator('spel-editor .cm-content').click();
     await page.keyboard.type('#StringUtils.');

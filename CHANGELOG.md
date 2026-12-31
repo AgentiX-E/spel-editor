@@ -28,6 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Accepting a suggestion inside an existing name appended to its tail.** The replacement
+  range ended at the cursor, so accepting `items` in `#order.it|ems` produced
+  `#order.itemsems`. When the cursor sits inside an identifier the result now replaces through
+  the end of that identifier, and an auto-closed `)` after a `T(...)` prefix is consumed with
+  the rest of the construct so accepting `T(Order)` in `T(Ord|)` leaves one closing
+  parenthesis. This branch skips CodeMirror's own filtering and keeps the engine's filtered,
+  ordered list.
+- **Completions were offered inside string literals.** The engine now returns no items while
+  the cursor is inside a single- or double-quoted literal, so the list does not open for text
+  such as `'total = #order.`. This relies on `@agentix-e/spel-ts` 2.1.0.
 - **Accepting a suggestion rewrote the receiver.** The adapter's range scan treated `.` as a
   name character, so accepting a member of `#StringUtils.is` replaced `#StringUtils.is` instead
   of just `is`. The range now stops after the last dot.
